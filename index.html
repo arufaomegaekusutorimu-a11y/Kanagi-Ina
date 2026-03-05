@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>いなくん検定 - 🐺🌙☕</title>
+    <style>
+        :root {
+            --main-pink: #ff7eb9;
+            --main-blue: #00d2ff;
+            --bg-dark: #0a0a1a;
+            --window-bg: rgba(20, 20, 45, 0.9);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif;
+            background-color: var(--bg-dark);
+            color: white;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* アプリ外枠 */
+        #app-container {
+            width: 100%;
+            max-width: 450px;
+            height: 100%;
+            position: relative;
+            background: linear-gradient(180deg, #1a1a3a 0%, #050510 100%);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ----------------------------------
+           タイトル画面
+        ---------------------------------- */
+        #title-screen {
+            position: absolute;
+            inset: 0;
+            z-index: 100;
+            background: radial-gradient(circle, #1a1a3a 0%, #050510 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .title-logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--main-pink);
+            text-shadow: 0 0 15px var(--main-pink);
+            margin-bottom: 5px;
+        }
+
+        .title-sub {
+            font-size: 1rem;
+            color: var(--main-blue);
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+        }
+
+        .start-btn {
+            background: var(--main-pink);
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
+            cursor: pointer;
+            animation: pulse 2s infinite;
+        }
+
+        /* ----------------------------------
+           ゲームメイン画面
+        ---------------------------------- */
+        /* 上部：キャラと進行度 */
+        .top-section {
+            flex: 1.2;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            min-height: 0; /* flexの崩れ防止 */
+        }
+
+        .chara-img {
+            height: 90%;
+            width: auto;
+            object-fit: contain;
+            z-index: 5;
+            filter: drop-shadow(0 0 10px rgba(255,255,255,0.1));
+        }
+
+        .hud {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            z-index: 10;
+        }
+
+        .progress-tag {
+            background: rgba(233, 69, 96, 0.8);
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        /* 下部：クイズウィンドウ */
+        .bottom-section {
+            flex: 1;
+            background: var(--window-bg);
+            border-top: 3px solid var(--main-pink);
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            min-height: 0;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.5);
+        }
+
+        .question-box {
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #fff;
+            height: 4.2rem;
+            overflow-y: auto;
+            line-height: 1.4;
+        }
+
+        .options-area {
+            flex: 1;
+            overflow-y: auto; /* 選択肢が多い・長い場合にスクロール可能に */
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-bottom: 5px;
+        }
+
+        .opt-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--main-blue);
+            color: white;
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            text-align: left;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+
+        .opt-btn:active {
+            background: var(--main-blue);
+            transform: scale(0.98);
+        }
+
+        /* ----------------------------------
+           リザルト画面
+        ---------------------------------- */
+        #result-screen {
+            position: absolute;
+            inset: 0;
+            z-index: 150;
+            background: rgba(10, 10, 26, 0.95);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .result-rank {
+            font-size: 1.5rem;
+            color: var(--main-blue);
+            margin-bottom: 10px;
+        }
+
+        .result-score {
+            font-size: 4rem;
+            font-weight: bold;
+            color: var(--main-pink);
+            margin-bottom: 20px;
+        }
+
+        .result-msg {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 40px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    
+    <div id="title-screen">
+        <div class="title-logo">いなくん検定</div>
+        <div class="title-sub">~ Seventeen Nights Quest ~</div>
+        <div style="flex:1"></div>
+        <img src="1.png" style="width:180px; margin-bottom: 20px;">
+        <button class="start-btn" onclick="startGame()">GAME START</button>
+        <div style="height: 15%"></div>
+    </div>
+
+    <div class="top-section">
+        <div class="hud">
+            <div class="progress-tag" id="q-label">Quest 1/10</div>
+        </div>
+        <img src="1.png" alt="chara" class="chara-img">
+    </div>
+
+    <div class="bottom-section">
+        <div class="question-box" id="q-text">問題文がここに表示されます。</div>
+        <div class="options-area" id="opt-container">
+            </div>
+    </div>
+
+    <div id="result-screen">
+        <div class="result-rank" id="rank-name">RANK: SSS</div>
+        <div class="result-score"><span id="score-num">0</span><span style="font-size:1.5rem">/10</span></div>
+        <div class="result-msg" id="rank-desc">メッセージがここに表示されます。</div>
+        <button class="start-btn" onclick="location.reload()">TITLE BACK</button>
+    </div>
+
+</div>
+
+<script>
+    // 100問のデータをここに集約（省略部分は適宜追加してください）
+    const masterData = [
+        { q: "僕の苗字「十七夜」ってなんて読むか知ってる？", a: ["じゅうななや", "かなぎ", "となせ"], c: 1 },
+        { q: "僕の性別、なんて答えてると思う？", a: ["男の子", "女の子", "無性別だよ！"], c: 2 },
+        { q: "僕の誕生日は10月何日？", a: ["10日", "24日", "31日"], c: 1 },
+        { q: "「年齢」を聞かれた時の鉄板ネタは？", a: ["17歳", "24歳", "∞(インフィニティ)"], c: 2 },
+        { q: "僕の血液型は何型？", a: ["A型", "B型", "O型"], c: 1 },
+        { q: "身長は160cmなんだけど、実は…？", a: ["もっと高く見せたい！", "150cmしかない", "サバ読んでる"], c: 0 },
+        { q: "小学生の頃、水泳と一緒に習ってたのは？", a: ["ピアノ", "そろばん", "習字"], c: 1 },
+        { q: "僕の得意科目、どれだと思う？", a: ["体育", "化学・生物", "国語"], c: 1 },
+        { q: "歴史のテストでとった最低点は何点？", a: ["0点", "14点", "25点"], c: 1 },
+        { q: "子供の頃の夢はケーキ屋さんと何？", a: ["YouTuber", "声優", "警察官"], c: 1 },
+        { q: "今の僕の夢！欲しい金額はいくら？", a: ["1億円", "100億円", "無限大"], c: 1 },
+        { q: "僕の愛用スマホ、機種は何？", a: ["iPhone13 mini", "iPhone15 Pro", "Xperia"], c: 0 },
+        { q: "香水の代わりに使ってるシャンプー、何系？", a: ["フローラル系", "オーシャン(水色)系", "石鹸系"], c: 1 },
+        { q: "僕の座右の銘、覚えてる？", a: ["自分らしく生きる", "猪突猛進", "不撓不屈"], c: 0 },
+        { q: "僕の平均睡眠時間はどのくらい？", a: ["3〜4時間", "7時間", "たっぷり10時間"], c: 0 },
+        { q: "コーヒーはどこのが好きって言った？", a: ["スタバ", "雪印・裏千家・白バラ", "セブン"], c: 1 },
+        { q: "幽霊についてどう思ってる？", a: ["絶対いる！", "怖くて無理", "見たことないから分かんない"], c: 2 },
+        { q: "僕のロック画面はなんてキャラクター？", a: ["るんちょま", "るふまお", "ころんぬ"], c: 0 },
+        { q: "今年から出来た鉄板ネタ、「玉金霧島」と何？", a: ["年齢無限", "擬態失敗", "狼の遠吠え"], c: 0 },
+        { q: "僕の住所はどこってことになってる？", a: ["福岡県", "インターネット", "狼の里"], c: 1 }
+        // ... 残り80問をここに追加
+    ];
+
+    let questions = [];
+    let currentIdx = 0;
+    let score = 0;
+
+    function startGame() {
+        document.getElementById("title-screen").style.display = "none";
+        // 100問からランダムに10問抽出
+        questions = masterData.sort(() => 0.5 - Math.random()).slice(0, 10);
+        renderQuiz();
+    }
+
+    function renderQuiz() {
+        const data = questions[currentIdx];
+        document.getElementById("q-label").innerText = `Quest ${currentIdx + 1}/10`;
+        document.getElementById("q-text").innerText = data.q;
+        
+        const container = document.getElementById("opt-container");
+        container.innerHTML = "";
+        
+        data.a.forEach((text, i) => {
+            const btn = document.createElement("button");
+            btn.className = "opt-btn";
+            btn.innerText = text;
+            btn.onclick = () => handleAnswer(i);
+            container.appendChild(btn);
+        });
+        
+        // スクロールをトップに戻す
+        container.scrollTop = 0;
+    }
+
+    function handleAnswer(i) {
+        if(i === questions[currentIdx].c) score++;
+        
+        currentIdx++;
+        if(currentIdx < 10) {
+            renderQuiz();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById("result-screen").style.display = "flex";
+        document.getElementById("score-num").innerText = score;
+        
+        let rank = "";
+        let desc = "";
+        
+        if(score === 10) {
+            rank = "GOD / 本物";
+            desc = "完璧だよ！僕のこと、こんなに見ててくれたんだね…！ありがとう！🐺🌙✨";
+        } else if(score >= 7) {
+            rank = "SSS / エリート";
+            desc = "すごい！僕の自分語りをしっかり覚えてくれてるんだね。嬉しいな！";
+        } else if(score >= 4) {
+            rank = "A / 常連";
+            desc = "いい感じ！これからも僕の配信やポスト、チェックしてね🐾";
+        } else {
+            rank = "B / 駆け出し";
+            desc = "これから僕のこと、もっとたくさん知ってくれたら嬉しいな！🐺☕";
+        }
+        
+        document.getElementById("rank-name").innerText = `RANK: ${rank}`;
+        document.getElementById("rank-desc").innerText = desc;
+    }
+</script>
+
+</body>
+</html>
